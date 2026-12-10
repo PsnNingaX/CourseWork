@@ -43,4 +43,34 @@ public class Data
         SingaporeAirlines
     }
 
+    public enum Country
+    {
+        Australia, 
+        Brazil, 
+        Canada, 
+        China,
+        France,
+        Germany, 
+        India, 
+        Iceland, 
+        Indonesia, 
+        Italy, 
+        Japan, 
+        Mexico, 
+        Netherlands, 
+        Nigeria, 
+        Philippines, 
+        Poland, 
+        Portugal, 
+        Russia, 
+        Spain, 
+        UnitedKingdom
+    }
+    public enum TicketClass
+    {
+        First,
+        Business,
+        Comfort,
+        Economy
+    }
 }
