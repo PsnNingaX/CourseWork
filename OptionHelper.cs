@@ -2,8 +2,6 @@ using System;
 
 namespace CourseWork;
 
-
-
 public struct Option
 {
     public string id;
@@ -36,6 +34,11 @@ public struct OptionList
             return opt.id;
     }
         return null;
+    }
+
+    public void Add(Option option)
+    {
+        this.Options.Add(option);
     }
 };
 

@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
+using System.Diagnostics.Tracing;
 using System.Text;
 using System.Xml.Linq;
 using Spectre.Console;
@@ -10,45 +11,121 @@ namespace CourseWork;
 
 public class Program
 {
-    static private string[] _OPTIONS_MODE =
-    {
-      "Просмотреть все данные",
-      "Поиск",
-      "Бронирование билетов",
-      "Выход"  
-    };
+    
 
    
-
+    static public Dictionary<string,IDataHandler> DataHandlersRegistry = new()
+    {
+      {"airports",  new AirportHandler()},
+      //{"tickets",  new TicketHandler()},
+      //{"flights",  new FlightHandler()},
+      //{"passengers",  new PassengerHandler()},
+      //{"planes",  new PlaneHandler()},
+    };
     static void Main(string[] args)
     {
+        List<Plane> planes = new List<Plane>();
 
+        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Barselona));
+        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.NewYork));
+        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Barselona));
+        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Beijing));
+        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Budapest));
+        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Moscow));
         while (true)
         {
         
-        var options_main = new OptionList(new List<Option>()
+        var options = new OptionList(new List<Option>()
         {
            new Option {id="view",display_name = "[green]Просмотреть все данные[/]"},
            new Option {id="find",display_name = "[blue]Поиск[/]"},
            new Option {id="book",display_name = "[yellow]Бронирование билетов[/]"},
            new Option {id="exit",display_name = "[red]Выход[/]"},
         });
-        var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[blue]Добро пожаловать! Выберите опцию[/]:").AddChoices(options_main.GetDisplayNames()).HighlightStyle(Style.Plain));
-        AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
-        var choice_id = options_main.Convert(choice);
+        var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[blue]Добро пожаловать! Выберите опцию[/]:").AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+        //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+        var choice_id = options.Convert(choice);
         switch (choice_id)
         {
             case "view":
-                choice = AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[blue]Добро пожаловать! Выберите опцию[/]:").AddChoices(
-                    "[green]Билеты[/]",
-                    "[blue]Рейсы[/]",
-                    "[yellow]Пассажиры[/]",
-                    "[violet]Самолёты[/]",
-                    "[lime]Аэропорты[/]",
-                    "[red]Выход[/]").HighlightStyle(Style.Plain));
-                AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
-                continue;
-                
+            {
+                options = new OptionList(new List<Option>()
+                {
+                    new Option("tickets","[green]Билеты[/]"),
+                    new Option("flights","[blue]Рейсы[/]"),
+                    new Option("passengers","[yellow]Пассажиры[/]"),
+                    new Option("planes","[violet]Самолёты[/]"),
+                    new Option("airports","[lime]Аэропорты[/]"),
+                    new Option("exit","[red]Выход[/]")
+                });
+                choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+                var choice_id_view = options.Convert(choice);
+
+                int page_rows_max = 5;
+
+                int current_row = 1;
+                int total_rows = 0;
+                bool table_view_enabled = true;
+
+                if (choice_id_view == "exit") break;
+                while (table_view_enabled)
+                {
+                    var CurrentHandler = DataHandlersRegistry[choice_id_view];
+
+                    CurrentHandler.WriteTable(page_rows_max,current_row);
+                    total_rows = CurrentHandler.Count();
+                            
+                        
+                    options = new OptionList(new List<Option>());
+                    if(total_rows >= page_rows_max + current_row)
+                        {
+                            options.Add(new Option("forward","Пролистать вперёд"));
+                        }
+                    if (current_row > page_rows_max)
+                        {
+                            options.Add(new Option("back","Пролистать назад"));
+                        }
+                    options.Add(new Option("add","[green]Добавить[/]"));
+                    if (total_rows > 0)
+                        {
+                            options.Add(new Option("update","[blue]Изменить[/]"));
+                            options.Add(new Option("delete","[#FF5733]Удалить[/]"));
+                        }
+                    options.Add(new Option("exit","[red]Выйти[/]"));  
+            
+                    choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                    string choice_id_table_view = options.Convert(choice);
+
+                    switch (choice_id_table_view)
+                    {
+                        case "back":
+                        {
+                            current_row -= page_rows_max;
+                            continue;             
+                        }
+                        case "forward":
+                        {
+                            current_row += page_rows_max;
+                            continue;
+                        }
+                        case "add":
+                            CurrentHandler.Add();
+                            break;
+                        case "update":
+                            CurrentHandler.Update();
+                            break;
+                        case "delete":
+                            CurrentHandler.Delete();
+                            break;
+                        case "exit":
+                            table_view_enabled = false;
+                            break;
+                    }
+                }
+                break;
+            }
+
             case "exit":
                 AnsiConsole.MarkupLine($"[red]Завершение работы...[/]");
                 return;
