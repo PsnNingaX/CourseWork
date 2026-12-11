@@ -2,7 +2,7 @@ using System;
 
 namespace CourseWork;
 
-public class Data
+public class Enums
 {
     public enum City
     {

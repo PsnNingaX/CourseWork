@@ -9,24 +9,22 @@ public class Flight
 {
     public Airport ArrivalAirport;
     public Airport DepartureAirport;
-    public DateTime ArrivalTime;
-    public DateTime DepartureTime;
+    public DateTime ArrivalTime; // автовычисляемое
+    public DateTime DepartureTime; 
+
+    public float RouteLenghtKilometers;
     public Plane Plane;
 
-    public Flight(Airport arrivalAirport,Airport departureAirport,DateTime arrivalTime, DateTime departureTime, Plane plane)
+    public Flight(Airport arrivalAirport,Airport departureAirport,DateTime departureTime,float routeLenghtKilometers, Plane plane)
     {
         ArrivalAirport = arrivalAirport;
         DepartureAirport = departureAirport;
-        ArrivalTime = arrivalTime;
         DepartureTime = departureTime;
+        RouteLenghtKilometers = routeLenghtKilometers;
         Plane = plane;
+        ArrivalTime = departureTime.AddHours(RouteLenghtKilometers / Plane.EstimateSpeed);
     }
 
-    public string GetShortInfo()
-    {
-        return $"{DepartureAirport.City} {DepartureTime.ToString("MM/dd/yyyy HH:mm")} - {DepartureAirport.City} {ArrivalTime.ToString("MM/dd/yyyy HH:mm")}";
-    }
-
-
+    
     
 }

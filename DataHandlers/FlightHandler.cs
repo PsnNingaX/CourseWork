@@ -1,0 +1,229 @@
+using System;
+using Spectre.Console;
+
+namespace CourseWork.DataHandlers;
+
+
+public class FlightHandler: IDataHandler
+{
+
+    private AirportHandler airportHandler => (AirportHandler)Program.DataHandlersRegistry["airports"];
+    private  PlaneHandler planeHandler => (PlaneHandler)Program.DataHandlersRegistry["planes"];
+    public List<Flight> items = new();
+
+    public void Add(int update_index = -1)
+    {
+        Airport DepartureAirportToAdd = null;
+        Airport ArrivalAirportToAdd = null;
+        DateTime? DepartureTimeToAdd = null;
+        float LenghtToAdd = 0;
+        Plane PlaneToAdd = null;
+
+
+        bool exit = false;
+        while (!exit)
+        {
+            var options = new OptionList(new List<Option>()
+            {
+                new Option("depair",$"[blue]Аэропорт отбытия : {(DepartureAirportToAdd != null ?
+                 $"№{airportHandler.items.IndexOf(DepartureAirportToAdd)+1}({DepartureAirportToAdd.City})":"Не указано")}[/]"),
+                new Option("arrair",$"[blue]Аэропорт прибытия : {(ArrivalAirportToAdd != null ?
+                 $"№{airportHandler.items.IndexOf(ArrivalAirportToAdd)+1}({ArrivalAirportToAdd.City})":"Не указано")}[/]"),
+                new Option("deptime",$"[blue]Время отбытия : {(DepartureTimeToAdd.HasValue ? DepartureTimeToAdd.ToString():"Не указано")}[/]"),
+                new Option("length",$"[blue]Протяжённость полёта (км) : {(LenghtToAdd > 0 ? LenghtToAdd : "Не указано")}[/]"),
+                new Option("plane",$"[blue]Самолёт : {(PlaneToAdd != null ?
+                 $"№{planeHandler.items.IndexOf(PlaneToAdd)+1}({PlaneToAdd.Manufactorer} {PlaneToAdd.Model})":"Не указано")}[/]"),
+                new Option("enter","[green]Добавить[/]"),
+                new Option("exit","[red]Отмена[/]"),
+            });
+            var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+            var choice_id_view = options.Convert(choice);
+            switch (choice_id_view)
+            {
+                case "depair":
+                {
+                    airportHandler.WriteTable(airportHandler.Count(),1);
+                    try
+                    {
+                        int input = AnsiConsole.Ask<int>("[blue]Выберите номер нужного аэропорта[/]:");
+                        if(input <= 0 || input > airportHandler.Count())
+                        {
+                            AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                            break;
+                        }
+                        DepartureAirportToAdd = airportHandler.items[input - 1];
+                    }
+                    catch (Exception ex)
+                    {
+                        AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                    }
+                    break;
+                }
+                case "arrair":
+                {
+                    airportHandler.WriteTable(airportHandler.Count(),1);
+                    try
+                    {
+                        int input = AnsiConsole.Ask<int>("[blue]Выберите номер нужного аэропорта[/]:");
+                        if(input <= 0 || input > airportHandler.Count())
+                        {
+                            AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                            break;
+                        }
+                        ArrivalAirportToAdd = airportHandler.items[input - 1];
+                    }
+                    catch (Exception ex)
+                    {
+                        AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                    }
+                    break;
+                }
+                case "deptime":
+                {
+                    var input = Program.DateTimeSpectreInput();
+                    if (input != null) DepartureTimeToAdd = input;
+                    break;
+                }
+                case "arrtime":
+                {
+                    var input = Program.DateTimeSpectreInput();
+                    if (input != null) DepartureTimeToAdd = input;
+                    break;
+                }
+                case "length":
+                {
+                    try
+                    {
+                        float input = AnsiConsole.Ask<float>("[blue]Введите протяжённость полёта (км)[/]:");
+                        if(input <= 0)
+                        {
+                            AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                            break;
+                        }
+                        LenghtToAdd = input;
+                    }
+                    catch (Exception ex)
+                    {
+                        AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                    }
+                    break;
+                }
+                case "plane":
+                {
+                    planeHandler.WriteTable(planeHandler.Count(),1);
+                    try
+                    {
+                        int input = AnsiConsole.Ask<int>("[blue]Выберите номер нужного самолёт[/]:");
+                        if(input <= 0 || input > airportHandler.Count())
+                        {
+                            AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                            break;
+                        }
+                        PlaneToAdd = planeHandler.items[input - 1];
+                    }
+                    catch (Exception ex)
+                    {
+                        AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                    }
+                    break;
+                }
+                case "enter":
+                {
+                    if (DepartureAirportToAdd != null && ArrivalAirportToAdd != null && DepartureTimeToAdd.HasValue && PlaneToAdd != null && LenghtToAdd != 0)
+                    {
+                        if (update_index >= 0 && update_index < items.Count())
+                        {
+                            items[update_index] = new Flight(ArrivalAirportToAdd,DepartureAirportToAdd,DepartureTimeToAdd.Value,LenghtToAdd,PlaneToAdd);
+                            exit = true;
+                        }
+                        else
+                        {
+                            items.Add(new Flight(ArrivalAirportToAdd,DepartureAirportToAdd,DepartureTimeToAdd.Value,LenghtToAdd,PlaneToAdd)); 
+                            exit = true;
+                        }
+                        
+                    }
+                    else
+                    {
+                        AnsiConsole.MarkupLine($"[red] Не все поля выбраны![/]");
+                    }
+
+                    break;
+                }
+                case "exit":
+                {
+                    exit = true;
+                    break;
+                }
+            }
+        }
+    }
+    public void Delete()
+    {
+        int index = AnsiConsole.Ask<int>("[blue]Введите номер удаляемого обьекта[/]:") - 1;
+        if (index >= 0 && index < items.Count()) items.RemoveAt(index);
+        else
+        {
+            AnsiConsole.MarkupLine($"[red]Такого обьекта не существует![/]");
+            return;
+        }
+    }
+    public void Update()
+    {
+        int index = AnsiConsole.Ask<int>("[blue]Введите номер обновляемого обьекта[/]:") - 1;
+        if (index >= 0 && index < items.Count())
+        {
+            this.Add(index);
+            return;
+        }
+        else
+        {
+            AnsiConsole.MarkupLine($"[red]Такого обьекта не существует![/]");
+            return;
+        }
+    }
+
+    public int Count()
+    {
+        return items.Count();
+    }
+    public void WriteTable(int page_rows_max,int start_row)
+    {
+        int written_rows = 0;
+        if (items.Count > 0)
+        {
+            var table = new Table();
+            table.Border(TableBorder.SimpleHeavy);
+            table.AddColumn("№");
+            table.AddColumn("Аэропорт отбытия");
+            table.AddColumn("Аэропорт прибытия");
+            table.AddColumn("Время отбытия");
+            table.AddColumn("Время прибытия");
+            table.AddColumn("Протяжённость (км)");
+            table.AddColumn("Самолёт");
+            for (int i = start_row - 1; i < start_row - 1 + page_rows_max; i++)
+                {
+                    if (i < items.Count)
+                    {
+
+                        table.AddRow(Convert.ToString(i+1),
+                        $"№{airportHandler.items.IndexOf(items[i].DepartureAirport)+1}({items[i].DepartureAirport.City})",
+                        $"№{airportHandler.items.IndexOf(items[i].ArrivalAirport)+1}({items[i].ArrivalAirport.City})",
+                        Convert.ToString(items[i].DepartureTime),
+                        Convert.ToString(items[i].ArrivalTime),
+                        Convert.ToString(items[i].RouteLenghtKilometers),
+                        $"№{planeHandler.items.IndexOf(items[i].Plane)+1}({items[i].Plane.Manufactorer} {items[i].Plane.Model})"
+                        );
+                        written_rows++;
+                    }
+                }
+            AnsiConsole.MarkupLine("[lime]Рейсы:[/]");
+            AnsiConsole.Write(table);
+        }
+        else
+        {
+            AnsiConsole.MarkupLine("[lime]Рейсы:[/]");
+            AnsiConsole.MarkupLine($"[red]Обьектов не найдено.[/]");
+        }
+    }
+}

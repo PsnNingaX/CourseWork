@@ -5,22 +5,170 @@ using System.Diagnostics.Tracing;
 using System.Text;
 using System.Xml.Linq;
 using Spectre.Console;
+using CourseWork.DataHandlers;
+using Microsoft.VisualBasic;
 
 
 namespace CourseWork;
 
+
 public class Program
 {
+    static public DateTime? DateTimeSpectreInput()
+    {
+        int year = DateTime.Now.Year;
+        int month = DateTime.Now.Month;
+        int day = DateTime.Now.Day;
+        int hours = DateTime.Now.Hour;
+        int minutes = DateTime.Now.Minute;
+        
+        while (true)
+        {
+            var options = new OptionList(new List<Option>()
+            {
+                new Option("year",$"[blue]Год : {year}[/]"),
+                new Option("month",$"[blue]Месяц : {month}[/]"),
+                new Option("day",$"[blue]День : {day}[/]"),
+                new Option("hours",$"[blue]Час : {hours}[/]"),
+                new Option("minutes",$"[blue]Минута : {minutes}[/]"),
+                new Option("enter","[green]Добавить[/]"),
+                new Option("exit","[red]Отмена[/]"),
+            });
+            var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+            var choice_id_view = options.Convert(choice);
+            switch (choice_id_view)
+            {
+                case "year":
+                    {
+                        try
+                        {
+                            int input = AnsiConsole.Ask<int>("[blue]Введите год[/]:");
+                            if(input <= 0)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                                break;
+                            }
+                            year = input;
+                        }
+                        catch (Exception ex)
+                        {
+                            AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                        }
+                        break;
+                    }
+                case "month":
+                    {
+                        try
+                        {
+                            int input = AnsiConsole.Ask<int>("[blue]Введите месяц[/]:");
+                            if(input <= 0)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                                break;
+                            }
+                            if(input > 12)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число может быть от 1 до 12[/]:");
+                                break;
+                            }
+                            month = input;
+                        }
+                        catch (Exception ex)
+                        {
+                            AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                        }
+                        break;
+                    }
+                case "day":
+                    {
+                        try
+                        {
+                            int input = AnsiConsole.Ask<int>("[blue]Введите день[/]:");
+                            if(input <= 0)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                                break;
+                            }
+                            if(input > 31 || input < 1)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число может быть от 1 до 31[/]:");
+                                break;
+                            }
+                            day = input;
+                        }
+                        catch (Exception ex)
+                        {
+                            AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                        }
+                        break;
+                    }
+                case "hours":
+                    {
+                        try
+                        {
+                            int input = AnsiConsole.Ask<int>("[blue]Введите час[/]:");
+                            if(input < 0)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным.[/]:");
+                                break;
+                            }
+                            if(input > 59)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число может быть от 0 до 59.[/]:");
+                                break;
+                            }
+                            hours = input;
+                        }
+                        catch (Exception ex)
+                        {
+                            AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                        }
+                        break;
+                    }
+                case "minutes":
+                    {
+                        try
+                        {
+                            int input = AnsiConsole.Ask<int>("[blue]Введите минуту[/]:");
+                            if(input <= 0)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число не может быть отрицательным или нулевым.[/]:");
+                                break;
+                            }
+                            if(input > 59)
+                            {
+                                AnsiConsole.MarkupLine("[red]Это число может быть от 0 до 59.[/]:");
+                                break;
+                            }
+                            minutes = input;
+                        }
+                        catch (Exception ex)
+                        {
+                            AnsiConsole.MarkupLine("[red]Некорректный ввод.[/]:");
+                        }
+                        break;
+                    }
+                case "enter":
+                    {
+                        return new DateTime(year, month, day, hours, minutes, 0);
+                    }
+                case "exit":
+                    {
+                        return null;
+                    }
+            }
+        }
+        
+    }
     
 
-   
     static public Dictionary<string,IDataHandler> DataHandlersRegistry = new()
     {
       {"airports",  new AirportHandler()},
-      //{"tickets",  new TicketHandler()},
-      //{"flights",  new FlightHandler()},
-      //{"passengers",  new PassengerHandler()},
-      //{"planes",  new PlaneHandler()},
+      {"tickets",  new TicketHandler()},
+      {"passengers",  new PassengerHandler()},
+      {"planes",  new PlaneHandler()},
+      {"flights",  new FlightHandler()},
     };
     static void Main(string[] args)
     {
@@ -49,78 +197,82 @@ public class Program
         {
             case "view":
             {
-                options = new OptionList(new List<Option>()
+                while (true)
                 {
-                    new Option("tickets","[green]Билеты[/]"),
-                    new Option("flights","[blue]Рейсы[/]"),
-                    new Option("passengers","[yellow]Пассажиры[/]"),
-                    new Option("planes","[violet]Самолёты[/]"),
-                    new Option("airports","[lime]Аэропорты[/]"),
-                    new Option("exit","[red]Выход[/]")
-                });
-                choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
-                //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
-                var choice_id_view = options.Convert(choice);
 
-                int page_rows_max = 5;
-
-                int current_row = 1;
-                int total_rows = 0;
-                bool table_view_enabled = true;
-
-                if (choice_id_view == "exit") break;
-                while (table_view_enabled)
-                {
-                    var CurrentHandler = DataHandlersRegistry[choice_id_view];
-
-                    CurrentHandler.WriteTable(page_rows_max,current_row);
-                    total_rows = CurrentHandler.Count();
-                            
-                        
-                    options = new OptionList(new List<Option>());
-                    if(total_rows >= page_rows_max + current_row)
-                        {
-                            options.Add(new Option("forward","Пролистать вперёд"));
-                        }
-                    if (current_row > page_rows_max)
-                        {
-                            options.Add(new Option("back","Пролистать назад"));
-                        }
-                    options.Add(new Option("add","[green]Добавить[/]"));
-                    if (total_rows > 0)
-                        {
-                            options.Add(new Option("update","[blue]Изменить[/]"));
-                            options.Add(new Option("delete","[#FF5733]Удалить[/]"));
-                        }
-                    options.Add(new Option("exit","[red]Выйти[/]"));  
-            
-                    choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
-                    string choice_id_table_view = options.Convert(choice);
-
-                    switch (choice_id_table_view)
+                    options = new OptionList(new List<Option>()
                     {
-                        case "back":
+                        new Option("tickets","[green]Билеты[/]"),
+                        new Option("flights","[blue]Рейсы[/]"),
+                        new Option("passengers","[yellow]Пассажиры[/]"),
+                        new Option("planes","[violet]Самолёты[/]"),
+                        new Option("airports","[lime]Аэропорты[/]"),
+                        new Option("exit","[red]Выход[/]")
+                    });
+                    choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                    //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+                    var choice_id_view = options.Convert(choice);
+
+                    int page_rows_max = 5;
+
+                    int current_row = 1;
+                    int total_rows = 0;
+                    bool table_view_enabled = true;
+
+                    if (choice_id_view == "exit") break;
+                    while (table_view_enabled)
+                    {
+                        var CurrentHandler = DataHandlersRegistry[choice_id_view];
+
+                        CurrentHandler.WriteTable(page_rows_max,current_row);
+                        total_rows = CurrentHandler.Count();
+                                
+                            
+                        options = new OptionList(new List<Option>());
+                        if(total_rows >= page_rows_max + current_row)
+                            {
+                                options.Add(new Option("forward","Пролистать вперёд"));
+                            }
+                        if (current_row > page_rows_max)
+                            {
+                                options.Add(new Option("back","Пролистать назад"));
+                            }
+                        options.Add(new Option("add","[green]Добавить[/]"));
+                        if (total_rows > 0)
+                            {
+                                options.Add(new Option("update","[blue]Изменить[/]"));
+                                options.Add(new Option("delete","[#FF5733]Удалить[/]"));
+                            }
+                        options.Add(new Option("exit","[red]Выйти[/]"));  
+                
+                        choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                        string choice_id_table_view = options.Convert(choice);
+
+                        switch (choice_id_table_view)
                         {
-                            current_row -= page_rows_max;
-                            continue;             
+                            case "back":
+                            {
+                                current_row -= page_rows_max;
+                                continue;             
+                            }
+                            case "forward":
+                            {
+                                current_row += page_rows_max;
+                                continue;
+                            }
+                            case "add":
+                                CurrentHandler.Add();
+                                break;
+                            case "update":
+                                CurrentHandler.Update();
+                                break;
+                            case "delete":
+                                CurrentHandler.Delete();
+                                break;
+                            case "exit":
+                                table_view_enabled = false;
+                                break;
                         }
-                        case "forward":
-                        {
-                            current_row += page_rows_max;
-                            continue;
-                        }
-                        case "add":
-                            CurrentHandler.Add();
-                            break;
-                        case "update":
-                            CurrentHandler.Update();
-                            break;
-                        case "delete":
-                            CurrentHandler.Delete();
-                            break;
-                        case "exit":
-                            table_view_enabled = false;
-                            break;
                     }
                 }
                 break;

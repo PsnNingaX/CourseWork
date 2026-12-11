@@ -8,9 +8,9 @@ public class Passenger
     public string LastName {get;}
 
     public int Age {get;}
-    public Data.Country Country {get;}
+    public Enums.Country Country {get;}
     
-    public Passenger(string firstName,string lastName,int age,Data.Country country)
+    public Passenger(string firstName,string lastName,int age,Enums.Country country)
     {
         this.FirstName = firstName;
         this.LastName = lastName;

@@ -1,7 +1,7 @@
 using System;
 using Spectre.Console;
 
-namespace CourseWork;
+namespace CourseWork.DataHandlers;
 
 public class AirportHandler: IDataHandler
 {
@@ -9,8 +9,8 @@ public class AirportHandler: IDataHandler
 
     public void Add(int update_index = -1)
     {
-        //items.Add(new Airport())
-        Data.City? CityToAdd = null;
+        
+        Enums.City? CityToAdd = null;
         bool exit = false;
         while (!exit)
         {
@@ -27,21 +27,21 @@ public class AirportHandler: IDataHandler
                 case "city":
                 {
                     options = new OptionList(new List<Option>());
-                    foreach(string city in Enum.GetNames(typeof(Data.City)))
+                    foreach(string city in Enum.GetNames(typeof(Enums.City)))
                     {
                         options.Add(new Option(city,$"[blue]{city}[/]"));
                     }
 
                     choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
                     choice_id_view = options.Convert(choice);
-                    CityToAdd = (Data.City)Enum.Parse(typeof(Data.City),choice_id_view);
+                    CityToAdd = (Enums.City)Enum.Parse(typeof(Enums.City),choice_id_view);
                     break;
                 }
                 case "enter":
                 {
                     if (CityToAdd != null)
                     {
-                        if (update_index >= 0)
+                        if (update_index >= 0 && update_index < items.Count())
                         {
                             items[update_index] = new Airport(CityToAdd.Value);
                             exit = true;
@@ -109,7 +109,7 @@ public class AirportHandler: IDataHandler
             table_airports.Border(TableBorder.SimpleHeavy);
             table_airports.AddColumn("№");
             table_airports.AddColumn("Город");
-            for (int i = start_row - 1; i < start_row - 1 + 5; i++)
+            for (int i = start_row - 1; i < start_row - 1 + page_rows_max; i++)
                 {
                     if (i < items.Count)
                     {
@@ -117,11 +117,13 @@ public class AirportHandler: IDataHandler
                         written_rows++;
                     }
                 }
+            AnsiConsole.MarkupLine("[lime]Аэропорты:[/]");
             AnsiConsole.Write(table_airports);
         }
         else
         {
-            AnsiConsole.MarkupLine($"[red]Аэропортов не найдено.[/]");
+            AnsiConsole.MarkupLine("[lime]Аэропорты:[/]");
+            AnsiConsole.MarkupLine($"[red]Обьектов не найдено.[/]");
         }
     }
 }

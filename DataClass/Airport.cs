@@ -5,9 +5,9 @@ namespace CourseWork;
 
 public class Airport
 {
-    public Data.City City {get;set;}
+    public Enums.City City {get;set;}
 
-    public Airport(Data.City city)
+    public Airport(Enums.City city)
     {
         City=city;
     }
