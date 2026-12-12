@@ -12,6 +12,6 @@ public class Ticket
     {
         Passenger = passenger;
         Class = ticketClass;
-        flight = Flight;
+        Flight = flight;
     }
 }

@@ -12,6 +12,8 @@ public class FlightHandler: IDataHandler
     private  TicketHandler ticketHandler => (TicketHandler)Program.DataHandlersRegistry["tickets"];
     public List<Flight> items = new();
 
+    
+    
     public void Add(int update_index = -1)
     {
         Airport DepartureAirportToAdd = null;

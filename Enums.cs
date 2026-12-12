@@ -73,4 +73,8 @@ public class Enums
         Comfort,
         Economy
     }
+    static public Dictionary<string,float> PricesForKm = new()
+    {
+        {"first",1200},{"buisness",400},{"comfort",200},{"economy",120}
+    };
 }

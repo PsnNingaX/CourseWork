@@ -25,6 +25,12 @@ public class Flight
         ArrivalTime = departureTime.AddHours(RouteLenghtKilometers / Plane.EstimateSpeed);
     }
 
+    public List<float> GetPricesForFlight()
+    {
+        return new List<float>(){RouteLenghtKilometers * Enums.PricesForKm["first"],RouteLenghtKilometers * Enums.PricesForKm["buisness"],
+        RouteLenghtKilometers * Enums.PricesForKm["comfort"],RouteLenghtKilometers * Enums.PricesForKm["economy"]};
+    }
+
     
     
 }

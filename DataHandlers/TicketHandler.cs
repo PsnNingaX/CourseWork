@@ -10,6 +10,98 @@ public class TicketHandler: IDataHandler
     private  FlightHandler flightHandler => (FlightHandler)Program.DataHandlersRegistry["flights"];
 
     public List<Ticket> items = new();
+
+    public void BookTicket(float price,Flight flight,int ticketClassNumber)
+    {
+        Dictionary<int,string> ticketClass = new()
+        {
+            {1,"Первый класс"},{2,"Бизнесс класс"},{3,"Комфорт класс"},{4,"Эконом класс"}
+        };
+        string FirstName;
+        string LastName;
+
+
+        FirstName = AnsiConsole.Ask<string>($"[blue]Введите ваше имя: [/]");
+        LastName = AnsiConsole.Ask<string>($"[blue]Введите вашу фамилию: [/]");
+        int age = AnsiConsole.Ask<int>($"[blue]Введите ваш возраст: [/]");
+        if (age < 0)
+        {
+            AnsiConsole.MarkupLine("[red]Возраст не может быть отрицательным[/]");
+            return;
+        }
+        AnsiConsole.MarkupLine($"[blue]Выберите вашу страну: [/]");
+        var options = new OptionList(new List<Option>());
+        foreach(string country in Enum.GetNames(typeof(Enums.Country)))
+        {
+            options.Add(new Option(country,$"[#00BFFF]{country}[/]"));
+        }
+        var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+        var choice_id_view = options.Convert(choice);
+        var Country = (Enums.Country)Enum.Parse(typeof(Enums.Country),choice_id_view);
+
+
+        var panel = new Panel($"[#00BFFF]{flight.DepartureAirport.City} {flight.DepartureTime} - {flight.ArrivalAirport.City} {flight.ArrivalTime}\n\nИмя: {FirstName}\nФамилия: {LastName}\nСтрана проживания: {Country}\nКласс: {ticketClass[ticketClassNumber]}\nЦена: {price} руб.[/]")
+        .Header("[blue]Авиабилет[/]", Justify.Center);
+
+        AnsiConsole.Write(panel);
+
+        if (AnsiConsole.Confirm("[blue]Подтвердить бронь?[/]"))
+        {
+            AnsiConsole.MarkupLine("[green]Бронь успешно создана.[/]");
+            var passenger = new Passenger(FirstName,LastName,age,Country);
+            passengerHandler.items.Add(passenger);
+            this.items.Add(new Ticket((Enums.TicketClass)Enum.GetValues(typeof(Enums.TicketClass)).GetValue(ticketClassNumber - 1),passenger,flight));
+            return;
+        }
+        else
+        {
+            return;
+        }
+
+    }
+    public List<int> GetFreePlaneSeats(Plane plane)
+    {
+        int FC_occ = 0;
+        int BC_occ = 0;
+        int CC_occ = 0;
+        int EC_occ = 0;
+        foreach(Ticket ticket in items)
+        {
+            if(ticket.Flight.Plane == plane)
+            {
+                switch (ticket.Class)
+                {
+                    case Enums.TicketClass.First:
+                    {
+                        FC_occ++;
+                        break;
+                    }
+                    case Enums.TicketClass.Business:
+                        {
+                            BC_occ++;
+                            break;
+                        }
+                    case Enums.TicketClass.Comfort:
+                        {
+                            CC_occ++;
+                            break;
+                        }
+                    case Enums.TicketClass.Economy:
+                        {
+                            EC_occ++;
+                            break;
+                        }
+                }
+            }
+        }
+        int FC_free = plane.FirstClassSeats - FC_occ;
+        int BC_free = plane.BusinessSeats - BC_occ;
+        int CC_free = plane.ComfortSeats - CC_occ;
+        int EC_free = plane.EconomySeats - EC_occ;
+        return new List<int>() {FC_free,BC_free,CC_free,EC_free};
+
+
+    }
     public void Add(int update_index = -1)
     {
         Enums.TicketClass? ClassToAdd = null;
