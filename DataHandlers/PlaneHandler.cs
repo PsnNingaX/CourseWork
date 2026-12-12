@@ -5,6 +5,7 @@ namespace CourseWork.DataHandlers;
 
 public class PlaneHandler: IDataHandler
 {
+    private  FlightHandler flightHandler => (FlightHandler)Program.DataHandlersRegistry["flights"];
     public List<Plane> items = new();
     public void Add(int update_index = -1)
     {
@@ -189,7 +190,18 @@ public class PlaneHandler: IDataHandler
     public void Delete()
     {
         int index = AnsiConsole.Ask<int>("[blue]Введите номер удаляемого обьекта[/]:") - 1;
-        if (index >= 0 && index < items.Count()) items.RemoveAt(index);
+        if (index >= 0 && index < items.Count())
+        {
+            foreach(Flight flight in flightHandler.items)
+            {
+                if (flight.Plane == items[index])
+                {
+                    flight.Plane = null;
+                }
+            }
+
+            items.RemoveAt(index);   
+        } 
         else
         {
             AnsiConsole.MarkupLine($"[red]Такого обьекта не существует![/]");

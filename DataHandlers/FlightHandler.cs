@@ -162,7 +162,17 @@ public class FlightHandler: IDataHandler
     public void Delete()
     {
         int index = AnsiConsole.Ask<int>("[blue]Введите номер удаляемого обьекта[/]:") - 1;
-        if (index >= 0 && index < items.Count()) items.RemoveAt(index);
+        if (index >= 0 && index < items.Count())
+        {
+            foreach(Ticket ticket in ticketHandler.items)
+            {
+                if (ticket.Flight == items[index])
+                {
+                    ticket.Flight = null;
+                }
+            }
+            items.RemoveAt(index);
+        } 
         else
         {
             AnsiConsole.MarkupLine($"[red]Такого обьекта не существует![/]");
@@ -206,13 +216,16 @@ public class FlightHandler: IDataHandler
                 {
                     if (i < items.Count)
                     {
+                        var departureAirportInfo = airportHandler.items.IndexOf(items[i].DepartureAirport) == -1 ? "-" : $"№{airportHandler.items.IndexOf(items[i].DepartureAirport)+1}({items[i].DepartureAirport.City})";
+                        var arrivalAirportInfo = airportHandler.items.IndexOf(items[i].ArrivalAirport) == -1 ? "-" : $"№{airportHandler.items.IndexOf(items[i].ArrivalAirport)+1}({items[i].ArrivalAirport.City})";
+                        var planeInfo = planeHandler.items.IndexOf(items[i].Plane) == -1 ? "-" : $"№{planeHandler.items.IndexOf(items[i].Plane)+1}({items[i].Plane.Manufactorer} {items[i].Plane.Model})";
                         table.AddRow(Convert.ToString(i+1),
-                        $"№{airportHandler.items.IndexOf(items[i].DepartureAirport)+1}({items[i].DepartureAirport.City})",
-                        $"№{airportHandler.items.IndexOf(items[i].ArrivalAirport)+1}({items[i].ArrivalAirport.City})",
+                        departureAirportInfo,
+                        arrivalAirportInfo,
                         Convert.ToString(items[i].DepartureTime),
                         Convert.ToString(items[i].ArrivalTime),
                         Convert.ToString(items[i].RouteLenghtKilometers),
-                        $"№{planeHandler.items.IndexOf(items[i].Plane)+1}({items[i].Plane.Manufactorer} {items[i].Plane.Model})"
+                        planeInfo
                         );
                         written_rows++;
                     }
@@ -248,6 +261,7 @@ public class FlightHandler: IDataHandler
         table.AddColumn("Свободных мест %");
         for (int i = start_row - 1; i < start_row - 1 + page_rows_max && i < items.Count; i++)
         {
+            if(items[i].ArrivalAirport == null || items[i].DepartureAirport == null || items[i].Plane == null) continue;
             int entries = 0;
             foreach(var ticket in ticketHandler.items)
             {

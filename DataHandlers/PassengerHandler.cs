@@ -6,6 +6,7 @@ namespace CourseWork.DataHandlers;
 
 public class PassengerHandler: IDataHandler
 {
+    private  TicketHandler ticketHandler => (TicketHandler)Program.DataHandlersRegistry["tickets"];
     public List<Passenger> items = new();
 
     public void Add(int update_index = -1)
@@ -116,9 +117,21 @@ public class PassengerHandler: IDataHandler
     public void Delete()
     {
         int index = AnsiConsole.Ask<int>("[blue]Введите номер удаляемого обьекта[/]:") - 1;
-        if (index >= 0 && index < items.Count()) items.RemoveAt(index);
+        if (index >= 0 && index < items.Count())
+        {
+            foreach(Ticket ticket in ticketHandler.items)
+            {
+                if (ticket.Passenger == items[index])
+                {
+                    ticket.Passenger = null;
+                }
+            }
+            items.RemoveAt(index);
+        }
+        
         else
         {
+    
             AnsiConsole.MarkupLine($"[red]Такого обьекта не существует![/]");
             return;
         }

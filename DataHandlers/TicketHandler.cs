@@ -165,11 +165,13 @@ public class TicketHandler: IDataHandler
                 {
                     if (i < items.Count)
                     {
+                        var passengerInfo = passengerHandler.items.IndexOf(items[i].Passenger) == -1 ? "-" : $"№{passengerHandler.items.IndexOf(items[i].Passenger)+1}({items[i].Passenger.LastName} {items[i].Passenger.FirstName[..1]}.)";
+                        var flightInfo = flightHandler.items.IndexOf(items[i].Flight) == -1 ? "-" : $"№{flightHandler.items.IndexOf(items[i].Flight)+1}({items[i].Flight.DepartureAirport.City} - {items[i].Flight.ArrivalAirport.City})";
 
                         table.AddRow(Convert.ToString(i+1),
                         Convert.ToString(items[i].Class),
-                        $"№{passengerHandler.items.IndexOf(items[i].Passenger)+1}({items[i].Passenger.LastName} {items[i].Passenger.FirstName[..1]}.)",
-                        $"№{flightHandler.items.IndexOf(items[i].Flight)+1}({items[i].Flight.DepartureAirport.City} - {items[i].Flight.ArrivalAirport.City})"
+                        passengerInfo,
+                        flightInfo
                         );
                     }
                 }

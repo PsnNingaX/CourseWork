@@ -181,6 +181,12 @@ public class Program
         ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Beijing));
         ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Budapest));
         ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Moscow));
+        var test_1 = ((AirportHandler)DataHandlersRegistry["airports"]).items[0];
+        var test_2 = ((AirportHandler)DataHandlersRegistry["airports"]).items[1];
+        ((PlaneHandler)DataHandlersRegistry["planes"]).items.Add(new Plane(Enums.PlaneManufactorer.Airbus,"test",500,10,0,30,0));
+        var test_3 = ((PlaneHandler)DataHandlersRegistry["planes"]).items[0];
+        ((FlightHandler)DataHandlersRegistry["flights"]).items.Add(new Flight(test_1,test_2,DateTime.Now,500,test_3));
+        
         while (true)
         {
         
@@ -326,11 +332,19 @@ public class Program
                         }
                         case "book":
                         {
+                            //if (flightHandler.Count() ==  0)
+                           //{
+                            //    AnsiConsole.MarkupLine($"[red]В ближайшее время перелётов нет.[/]");
+                            //    break;
+                            //}
+                            //Просмотр бронирований в виде tree
+                            //Фильтр и бронирование билетов (календарь, progress bar)
+                            //Вывод сводки о забронированном билете и его стоимость через виджет карточку
                             bool filtering_exit = false;
                             string filter = "";
                             while (!filtering_exit)
                             {
-                                ((FlightHandler)flightHandler).WriteFilteredTable(flightHandler.Count(),1);
+                                ((FlightHandler)flightHandler).WriteFilteredTable(flightHandler.Count(),1,filter);
                                 options = new OptionList(new List<Option>()
                                 {
                                     new Option("pick","[green]Выбрать перелёт[/]"),
@@ -345,18 +359,18 @@ public class Program
                                     int index = AnsiConsole.Ask<int>("[blue]Введите номер нужного перелёта[/]:") - 1;
                                     if (index >= 0 && index < flightHandler.Count())
                                     {
-                                        
+                                        // Добавить выбор класса билета с отображением цены каждого класса, проверку есть ли свободные билеты у этого класса
                                         passengerHandler.Add();
                                         //((TicketHandler)ticketHandler).items.Add(new Ticket(null,((PassengerHandler)passengerHandler).items.Last(),((FlightHandler)flightHandler).items[index]));
-                                        return;
+                                        break;
                                     }
                                     else
                                     {
                                         AnsiConsole.MarkupLine($"[red]Такого обьекта не существует![/]");
-                                        return;
+                                        break;
                                     }
                                 }
-                                if (choice_id_view == "filter")
+                                if (choice_id_view == "filter") // реализовать фильтр по датам, по направленияем, в фильтре по датам добавить календарь, готовый фильтр передавать в filter, чтобы согласно нему отрисовывалась таблица
                                 {
                                     
                                 }
