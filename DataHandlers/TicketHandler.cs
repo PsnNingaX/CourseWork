@@ -173,12 +173,10 @@ public class TicketHandler: IDataHandler
                         );
                     }
                 }
-            AnsiConsole.MarkupLine("[lime]Билеты:[/]");
             AnsiConsole.Write(table);
         }
         else
         {
-            AnsiConsole.MarkupLine("[lime]Билеты:[/]");
             AnsiConsole.MarkupLine($"[red]Обьектов не найдено.[/]");
         }
     }

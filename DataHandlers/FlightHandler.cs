@@ -9,6 +9,7 @@ public class FlightHandler: IDataHandler
 
     private AirportHandler airportHandler => (AirportHandler)Program.DataHandlersRegistry["airports"];
     private  PlaneHandler planeHandler => (PlaneHandler)Program.DataHandlersRegistry["planes"];
+    private  TicketHandler ticketHandler => (TicketHandler)Program.DataHandlersRegistry["tickets"];
     public List<Flight> items = new();
 
     public void Add(int update_index = -1)
@@ -205,7 +206,6 @@ public class FlightHandler: IDataHandler
                 {
                     if (i < items.Count)
                     {
-
                         table.AddRow(Convert.ToString(i+1),
                         $"№{airportHandler.items.IndexOf(items[i].DepartureAirport)+1}({items[i].DepartureAirport.City})",
                         $"№{airportHandler.items.IndexOf(items[i].ArrivalAirport)+1}({items[i].ArrivalAirport.City})",
@@ -225,5 +225,74 @@ public class FlightHandler: IDataHandler
             AnsiConsole.MarkupLine("[lime]Рейсы:[/]");
             AnsiConsole.MarkupLine($"[red]Обьектов не найдено.[/]");
         }
+    }
+    public int WriteFilteredTable(int page_rows_max,int start_row,string filter = "")
+    {
+
+        int written_rows = 0;
+        if (items.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[lime]Рейсы:[/]");
+            AnsiConsole.MarkupLine($"[red]Обьектов не найдено.[/]");
+            return written_rows;
+        }
+        var table = new Table();
+        table.Border(TableBorder.SimpleHeavy);
+        table.AddColumn("№");
+        table.AddColumn("Аэропорт отбытия");
+        table.AddColumn("Аэропорт прибытия");
+        table.AddColumn("Время отбытия");
+        table.AddColumn("Время прибытия");
+        table.AddColumn("Протяжённость (км)");
+        table.AddColumn("Самолёт");
+        table.AddColumn("Свободных мест %");
+        for (int i = start_row - 1; i < start_row - 1 + page_rows_max && i < items.Count; i++)
+        {
+            int entries = 0;
+            foreach(var ticket in ticketHandler.items)
+            {
+                if (items[i].Equals(ticket.Flight)) entries++;
+            }
+
+            int totalSeats = items[i].Plane.BusinessSeats + items[i].Plane.FirstClassSeats + items[i].Plane.ComfortSeats + items[i].Plane.EconomySeats;
+            int SeatsOccupiedPercent = (int)Math.Round(((float)entries / totalSeats) * 100);
+            int SeatsFreePercent = 100 - SeatsOccupiedPercent;
+            int totalWidth = 20;
+            int filled = (int)Math.Round(SeatsFreePercent / 100.0 * totalWidth);
+            int empty = totalWidth - filled;
+            
+            string progress_bar;
+            if (SeatsFreePercent > 75)
+            {
+                 progress_bar = $"[green]{new string('█', filled)}[/][grey]{new string('░', empty)}[/]";
+            }
+            else if (SeatsFreePercent > 50)
+            {
+                 progress_bar = $"[yellow]{new string('█', filled)}[/][grey]{new string('░', empty)}[/]";
+            }
+            else if (SeatsFreePercent > 25)
+            {
+                 progress_bar = $"[#FFA500]{new string('█', filled)}[/][grey]{new string('░', empty)}[/]";
+            }
+            else
+            {
+                 progress_bar = $"[red]{new string('█', filled)}[/][grey]{new string('░', empty)}[/]";
+            }
+           
+            table.AddRow(Convert.ToString(i+1),
+            $"№{airportHandler.items.IndexOf(items[i].DepartureAirport)+1}({items[i].DepartureAirport.City})",
+            $"№{airportHandler.items.IndexOf(items[i].ArrivalAirport)+1}({items[i].ArrivalAirport.City})",
+            Convert.ToString(items[i].DepartureTime),
+            Convert.ToString(items[i].ArrivalTime),
+            Convert.ToString(items[i].RouteLenghtKilometers),
+            $"№{planeHandler.items.IndexOf(items[i].Plane)+1}({items[i].Plane.Manufactorer} {items[i].Plane.Model})",
+            progress_bar
+            );
+
+            written_rows++;
+        }
+        AnsiConsole.MarkupLine("[lime]Рейсы:[/]");
+        AnsiConsole.Write(table);
+        return written_rows;
     }
 }

@@ -7,6 +7,7 @@ using System.Xml.Linq;
 using Spectre.Console;
 using CourseWork.DataHandlers;
 using Microsoft.VisualBasic;
+using Microsoft.Win32;
 
 
 namespace CourseWork;
@@ -186,7 +187,6 @@ public class Program
         var options = new OptionList(new List<Option>()
         {
            new Option {id="view",display_name = "[green]Просмотреть все данные[/]"},
-           new Option {id="find",display_name = "[blue]Поиск[/]"},
            new Option {id="book",display_name = "[yellow]Бронирование билетов[/]"},
            new Option {id="exit",display_name = "[red]Выход[/]"},
         });
@@ -212,14 +212,14 @@ public class Program
                     choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
                     //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
                     var choice_id_view = options.Convert(choice);
+                    if (choice_id_view == "exit") break;
 
                     int page_rows_max = 5;
-
                     int current_row = 1;
                     int total_rows = 0;
                     bool table_view_enabled = true;
 
-                    if (choice_id_view == "exit") break;
+                    
                     while (table_view_enabled)
                     {
                         var CurrentHandler = DataHandlersRegistry[choice_id_view];
@@ -277,7 +277,107 @@ public class Program
                 }
                 break;
             }
+            case "book":
+            {
+                while (true)
+                {
+                    var ticketHandler = DataHandlersRegistry["tickets"];
+                    var flightHandler = DataHandlersRegistry["flights"];
+                    var passengerHandler = DataHandlersRegistry["passengers"];
+                    int page_rows_max = 5;
+                    int current_row = 1;
+                    int total_rows = 0;
 
+                    AnsiConsole.MarkupLine("[lime]Мои Билеты:[/]");
+                    ticketHandler.WriteTable(page_rows_max,current_row);
+
+                    options = new OptionList(new List<Option>());
+                    if(total_rows >= page_rows_max + current_row)
+                        {
+                            options.Add(new Option("forward","Пролистать вперёд"));
+                        }
+                    if (current_row > page_rows_max)
+                        {
+                            options.Add(new Option("back","Пролистать назад"));
+                        }
+
+                    options.Add(new Option("book","[green]Добавить бронь[/]"));
+
+                    if (ticketHandler.Count() > 0) options.Add(new Option("cancel","[#ffa500]Отменить бронь[/]"));
+
+                    options.Add(new Option("exit","[red]Выход[/]"));
+                    
+                    choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                    //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+                    var choice_id_view = options.Convert(choice);
+                    if (choice_id_view == "exit") break;
+
+                    switch (choice_id_view)
+                    {
+                        case "back":
+                        {
+                            current_row -= page_rows_max;
+                            continue;             
+                        }
+                        case "forward":
+                        {
+                            current_row += page_rows_max;
+                            continue;
+                        }
+                        case "book":
+                        {
+                            bool filtering_exit = false;
+                            string filter = "";
+                            while (!filtering_exit)
+                            {
+                                ((FlightHandler)flightHandler).WriteFilteredTable(flightHandler.Count(),1);
+                                options = new OptionList(new List<Option>()
+                                {
+                                    new Option("pick","[green]Выбрать перелёт[/]"),
+                                    new Option("filter","[blue]Отфильтровать[/]"),
+                                    new Option("exit","[red]Выход[/]")
+                                });
+                                choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                                //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+                                choice_id_view = options.Convert(choice);
+                                if (choice_id_view == "pick")
+                                {
+                                    int index = AnsiConsole.Ask<int>("[blue]Введите номер нужного перелёта[/]:") - 1;
+                                    if (index >= 0 && index < flightHandler.Count())
+                                    {
+                                        
+                                        passengerHandler.Add();
+                                        //((TicketHandler)ticketHandler).items.Add(new Ticket(null,((PassengerHandler)passengerHandler).items.Last(),((FlightHandler)flightHandler).items[index]));
+                                        return;
+                                    }
+                                    else
+                                    {
+                                        AnsiConsole.MarkupLine($"[red]Такого обьекта не существует![/]");
+                                        return;
+                                    }
+                                }
+                                if (choice_id_view == "filter")
+                                {
+                                    
+                                }
+                                if (choice_id_view == "exit")
+                                {
+                                    break;
+                                }
+
+                               
+                            }
+                            break;
+                        } 
+                        case "cancel":
+                        {
+                            ticketHandler.Delete();
+                            break;
+                        }
+                    }
+                }
+                break;
+            }
             case "exit":
                 AnsiConsole.MarkupLine($"[red]Завершение работы...[/]");
                 return;
