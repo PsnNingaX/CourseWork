@@ -279,7 +279,7 @@ public class FlightHandler: IDataHandler
             AnsiConsole.MarkupLine($"[red]Обьектов не найдено.[/]");
         }
     }
-    public int WriteFilteredTable(int page_rows_max,int start_row,string filter = "")
+    public int WriteFilteredTable(int page_rows_max,int start_row,Filter filter = null)
     {
 
         int written_rows = 0;
@@ -299,8 +299,35 @@ public class FlightHandler: IDataHandler
         table.AddColumn("Протяжённость (км)");
         table.AddColumn("Самолёт");
         table.AddColumn("Свободных мест %");
-        for (int i = start_row - 1; i < start_row - 1 + page_rows_max && i < items.Count; i++)
+        for (int i = start_row - 1; written_rows < page_rows_max && i < items.Count; i++)
         {
+            bool passed_dest = false;
+            bool passed_date = false;
+            if (!filter.isEmpty())
+            {
+                if(filter.Destinations.Count != 0)
+                {
+                    passed_dest = filter.Destinations.Contains(items[i].ArrivalAirport.City);
+                }
+                else passed_dest = true;
+
+                if(filter.Dates.Count != 0)
+                {
+                    foreach(var date in filter.Dates)
+                    {
+                        if (date.Day == items[i].DepartureTime.Day && date.Month == items[i].DepartureTime.Month) passed_date = true;
+                    }
+                }
+                else passed_date = true;
+            }
+            else
+            {
+                passed_dest = true;
+                passed_date = true;
+            }
+
+            if(!passed_dest || !passed_date) continue;
+            
             if(items[i].ArrivalAirport == null || items[i].DepartureAirport == null || items[i].Plane == null) continue;
             int entries = 0;
             foreach(var ticket in ticketHandler.items)

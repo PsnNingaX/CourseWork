@@ -192,7 +192,7 @@ public class Program
            new Option {id="exit",display_name = "[red]Выход[/]"},
         });
         var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[blue]Добро пожаловать! Выберите опцию[/]:").AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
-        //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+        
         var choice_id = options.Convert(choice);
         switch (choice_id)
         {
@@ -211,7 +211,7 @@ public class Program
                         new Option("exit","[red]Выход[/]")
                     });
                     choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
-                    //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+                    
                     var choice_id_view = options.Convert(choice);
                     if (choice_id_view == "exit") break;
 
@@ -335,11 +335,9 @@ public class Program
                                 AnsiConsole.MarkupLine($"[red]В ближайшее время перелётов нет.[/]");
                                 break;
                             }
-                            //Просмотр бронирований в виде tree
-                            //Фильтр и бронирование билетов (календарь, progress bar)
-                            //Вывод сводки о забронированном билете и его стоимость через виджет карточку
+
                             bool filtering_exit = false;
-                            string filter = "";
+                            Filter filter = new();
                             while (!filtering_exit)
                             {
                                 ((FlightHandler)flightHandler).WriteFilteredTable(flightHandler.Count(),1,filter);
@@ -350,14 +348,14 @@ public class Program
                                     new Option("exit","[red]Выход[/]")
                                 });
                                 choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
-                                //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+                                
                                 choice_id_view = options.Convert(choice);
                                 if (choice_id_view == "pick")
                                 {
                                     int index = AnsiConsole.Ask<int>("[blue]Введите номер нужного перелёта[/]:") - 1;
                                     if (index >= 0 && index < flightHandler.Count())
                                     {
-                                        // Добавить выбор класса билета с отображением цены каждого класса, проверку есть ли свободные билеты у этого класса
+                                        
                                         var flightPlane = ((FlightHandler)flightHandler).items[index].Plane;
                                         var freePlaneSeats = ((TicketHandler)ticketHandler).GetFreePlaneSeats(flightPlane);
                                         var classPrices = ((FlightHandler)flightHandler).items[index].GetPricesForFlight();
@@ -398,9 +396,101 @@ public class Program
                                         continue;
                                     }
                                 }
-                                if (choice_id_view == "filter") // реализовать фильтр по датам, по направленияем, в фильтре по датам добавить календарь, готовый фильтр передавать в filter, чтобы согласно нему отрисовывалась таблица
+                                if (choice_id_view == "filter") 
                                 {
-                                    
+                                    while (true)
+                                    {
+                                        filter.WriteCurrent();
+                                        options = new OptionList(new List<Option>()
+                                        {
+                                            new Option("city","[#42AAFF]Выбрать города[/]"),
+                                            new Option("date","[blue]Выбрать даты[/]"),
+                                            new Option("reset","[white]Сбросить фильтр[/]"),
+                                            new Option("done","[green]Готово[/]")
+                                        });
+                                        choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                                        choice_id_view = options.Convert(choice); 
+                                        if (choice_id_view == "reset")
+                                        {
+                                            AnsiConsole.MarkupLine("[green]Фильтры успешно сброшены.[/]\n");
+                                            filter = new Filter();
+                                        }
+                                        if (choice_id_view == "city")
+                                        {
+                                            options = new OptionList(new List<Option>());
+                                            foreach(string city in Enum.GetNames(typeof(Enums.City)))
+                                            {
+                                                options.Add(new Option(city,$"[blue]{city}[/]"));
+                                            }
+
+                                            var choice_list = AnsiConsole.Prompt(new MultiSelectionPrompt<string>().Title("[green]Выберите нужные города:[/]").AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+                                            foreach(string i in choice_list)
+                                            {
+                                                choice_id_view = options.Convert(i);
+                                                var city = (Enums.City)Enum.Parse(typeof(Enums.City),choice_id_view);
+                                                if (!filter.Contain(city)) filter.Add(city);
+                                                
+                                            }
+                                        }
+                                        if (choice_id_view == "date")
+                                        {
+                                            var now = DateTime.Now;
+                                            var current_month = new Calendar(now.Year,now.Month).HighlightStyle(new Style(foreground: Color.Green, decoration: Decoration.Bold));
+                                            var next_month_dt = now.AddMonths(1);
+                                            var next_month = new Calendar(next_month_dt.Year,next_month_dt.Month).HighlightStyle(new Style(foreground: Color.Green, decoration: Decoration.Bold));
+                                            foreach(Flight flight in ((FlightHandler)flightHandler).items)
+                                            {
+                                                if (filter.isEmpty())
+                                                {
+                                                    if (flight.DepartureTime.Month == now.Month)
+                                                    {
+                                                        current_month.AddCalendarEvent(flight.DepartureTime);
+                                                    }
+                                                    if (flight.DepartureTime.Month == next_month_dt.Month)
+                                                    {
+                                                        next_month.AddCalendarEvent(flight.DepartureTime);
+                                                    } 
+                                                }
+                                                else
+                                                {
+                                                    if (flight.DepartureTime.Month == now.Month && filter.Destinations.Contains(flight.ArrivalAirport.City))
+                                                    {
+                                                        current_month.AddCalendarEvent(flight.DepartureTime);
+                                                    }
+                                                    if (flight.DepartureTime.Month == next_month_dt.Month && filter.Destinations.Contains(flight.ArrivalAirport.City))
+                                                    {
+                                                        next_month.AddCalendarEvent(flight.DepartureTime);
+                                                    } 
+
+                                                }
+                                                
+                                            }
+
+                                            var columns = new Columns(current_month,next_month);
+                                            AnsiConsole.Write(columns);
+
+                                            
+                                            var prompt = new MultiSelectionPrompt<string>().Title("[green]Выберите нужные даты:[/]").HighlightStyle(new Style(null,null,Decoration.Underline));
+                                           
+    
+                                            var temp = new DateTime(next_month_dt.Year,next_month_dt.Month,DateTime.DaysInMonth(next_month_dt.Year,next_month_dt.Month));
+                                            for (DateTime day = now.Date; day <= temp; day = day.AddDays(1))
+                                            {
+                                                prompt.AddChoice($"{day.Day}.{day.Month}");
+                                            }
+                                            var choice_list = AnsiConsole.Prompt(prompt);
+                                            foreach(string i in choice_list)
+                                            {
+                                                var temp_date = new DateTime(DateTime.Now.Year,int.Parse(i.Split(".")[1]),int.Parse(i.Split(".")[0]));
+                                                if (!filter.Contain(temp_date)) filter.Add(temp_date);
+                                            }
+                   
+                                        }
+                                        if (choice_id_view == "done")
+                                        {
+                                            break;
+                                        }
+                                    }
                                 }
                                 if (choice_id_view == "exit")
                                 {
