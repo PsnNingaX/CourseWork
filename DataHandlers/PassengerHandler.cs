@@ -9,13 +9,45 @@ public class PassengerHandler: IDataHandler
     private  TicketHandler ticketHandler => (TicketHandler)Program.DataHandlersRegistry["tickets"];
     public List<Passenger> items = new();
 
+    public string filename {get;set;}
+
+    public PassengerHandler()
+    {
+        filename = "passengers";
+    }
+
+    public void SaveToFile()
+    {
+        int lines_count = Count();
+        string[] lines = new string[lines_count];
+        int i = 0;
+        foreach(Passenger passenger in items)
+        {
+            string line = $"{passenger.FirstName};{passenger.LastName};{passenger.Age};{passenger.Country}";
+            lines[i] = line;
+            i++;
+        }
+        FileManager.SaveToFile(filename,lines);
+    }
+    public void LoadFromFile()
+    {
+        string[] lines = FileManager.LoadFromFile(filename);
+        if (lines==null) return;
+        foreach(string line in lines)
+        {
+            if (line.Trim() == "") continue;
+            var splited = line.Split(";");
+            items.Add(new Passenger(splited[0],splited[1],int.Parse(splited[2]),(Enums.Country)Enum.Parse(typeof(Enums.Country),splited[3])));
+        }
+    }
+
     public void Add(int update_index = -1)
     {
         string FirstnameToAdd = null;
         string LastnameToAdd = null;
         int AgeToAdd = -1;
         Enums.Country? CountryToAdd = null;
-
+        
 
         bool exit = false;
         while (!exit)
@@ -127,6 +159,7 @@ public class PassengerHandler: IDataHandler
                 }
             }
             items.RemoveAt(index);
+            ticketHandler.SaveToFile();
         }
         
         else

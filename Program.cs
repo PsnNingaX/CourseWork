@@ -175,17 +175,12 @@ public class Program
     {
         List<Plane> planes = new List<Plane>();
 
-        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Barselona));
-        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.NewYork));
-        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Barselona));
-        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Beijing));
-        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Budapest));
-        ((AirportHandler)DataHandlersRegistry["airports"]).items.Add(new Airport(Enums.City.Moscow));
-        var test_1 = ((AirportHandler)DataHandlersRegistry["airports"]).items[0];
-        var test_2 = ((AirportHandler)DataHandlersRegistry["airports"]).items[1];
-        ((PlaneHandler)DataHandlersRegistry["planes"]).items.Add(new Plane(Enums.PlaneManufactorer.Airbus,"test",500,10,0,30,0));
-        var test_3 = ((PlaneHandler)DataHandlersRegistry["planes"]).items[0];
-        ((FlightHandler)DataHandlersRegistry["flights"]).items.Add(new Flight(test_1,test_2,DateTime.Now,500,test_3));
+        DataHandlersRegistry["airports"].LoadFromFile(); // порядок важен, сначала низсшие обьекты
+        DataHandlersRegistry["passengers"].LoadFromFile();
+        DataHandlersRegistry["planes"].LoadFromFile();
+        DataHandlersRegistry["flights"].LoadFromFile();
+        DataHandlersRegistry["tickets"].LoadFromFile();
+        
         
         while (true)
         {
@@ -268,12 +263,15 @@ public class Program
                             }
                             case "add":
                                 CurrentHandler.Add();
+                                CurrentHandler.SaveToFile();
                                 break;
                             case "update":
                                 CurrentHandler.Update();
+                                CurrentHandler.SaveToFile();
                                 break;
                             case "delete":
                                 CurrentHandler.Delete();
+                                CurrentHandler.SaveToFile();
                                 break;
                             case "exit":
                                 table_view_enabled = false;
@@ -314,7 +312,7 @@ public class Program
                     options.Add(new Option("exit","[red]Выход[/]"));
                     
                     choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
-                    //AnsiConsole.MarkupLine($"Deploying to [blue]{choice}[/]");
+                    
                     var choice_id_view = options.Convert(choice);
                     if (choice_id_view == "exit") break;
 

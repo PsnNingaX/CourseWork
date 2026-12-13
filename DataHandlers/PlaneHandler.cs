@@ -7,6 +7,38 @@ public class PlaneHandler: IDataHandler
 {
     private  FlightHandler flightHandler => (FlightHandler)Program.DataHandlersRegistry["flights"];
     public List<Plane> items = new();
+
+    public string filename {get;set;}
+
+    public PlaneHandler()
+    {
+        filename = "planes";
+    }
+    public void SaveToFile()
+    {
+        int lines_count = Count();
+        string[] lines = new string[lines_count];
+        int i = 0;
+        foreach(Plane plane in items)
+        {
+            string line = $"{plane.Manufactorer};{plane.Model};{plane.EstimateSpeed};{plane.FirstClassSeats};{plane.BusinessSeats};{plane.ComfortSeats};{plane.EconomySeats}";
+            lines[i] = line;
+            i++;
+        }
+        FileManager.SaveToFile(filename,lines);
+    }
+    public void LoadFromFile()
+    {
+        string[] lines = FileManager.LoadFromFile(filename);
+        if (lines==null) return;
+        foreach(string line in lines)
+        {
+            if (line.Trim() == "") continue;
+            var splited = line.Split(";");
+            items.Add(new Plane((Enums.PlaneManufactorer)Enum.Parse(typeof(Enums.PlaneManufactorer),splited[0]),splited[1],int.Parse(splited[2]),int.Parse(splited[3]),int.Parse(splited[4]),int.Parse(splited[5]),int.Parse(splited[6])));
+        }
+    }
+
     public void Add(int update_index = -1)
     {
         Enums.PlaneManufactorer? ManufactorerToAdd = null;
@@ -199,8 +231,8 @@ public class PlaneHandler: IDataHandler
                     flight.Plane = null;
                 }
             }
-
             items.RemoveAt(index);   
+            flightHandler.SaveToFile();
         } 
         else
         {

@@ -1,5 +1,6 @@
 using System;
 using Spectre.Console;
+using System.Data;
 
 namespace CourseWork.DataHandlers;
 
@@ -12,7 +13,43 @@ public class FlightHandler: IDataHandler
     private  TicketHandler ticketHandler => (TicketHandler)Program.DataHandlersRegistry["tickets"];
     public List<Flight> items = new();
 
-    
+    public string filename {get;set;}
+
+    public FlightHandler()
+    {
+        filename = "flights";
+    }
+
+    public void SaveToFile()
+    {
+        int lines_count = Count();
+        string[] lines = new string[lines_count];
+        int i = 0;
+        foreach(Flight flight in items)
+        {
+            var departureAirportInfo = airportHandler.items.IndexOf(items[i].DepartureAirport) == -1 ? "-" : $"{airportHandler.items.IndexOf(items[i].DepartureAirport)}";
+            var arrivalAirportInfo = airportHandler.items.IndexOf(items[i].ArrivalAirport) == -1 ? "-": $"{airportHandler.items.IndexOf(items[i].ArrivalAirport)}";
+            var planeInfo = planeHandler.items.IndexOf(items[i].Plane) == -1 ? "-" : $"{planeHandler.items.IndexOf(items[i].Plane)}";
+            string line = $"{arrivalAirportInfo};{departureAirportInfo};{flight.ArrivalTime};{flight.DepartureTime};{flight.RouteLenghtKilometers};{planeInfo}";
+            lines[i] = line;
+            i++;
+        }
+        FileManager.SaveToFile(filename,lines);
+    }
+    public void LoadFromFile()
+    {
+        string[] lines = FileManager.LoadFromFile(filename);
+        if (lines==null) return;
+        foreach(string line in lines)
+        {
+            if (line.Trim() == "") continue;
+            var splited = line.Split(";");
+            var depair = splited[1] == "-" ? null: airportHandler.items[int.Parse(splited[1])];
+            var arrair = splited[0] == "-" ? null: airportHandler.items[int.Parse(splited[0])];
+            var plane = splited[5] == "-" ? null: planeHandler.items[int.Parse(splited[5])];
+            items.Add(new Flight(arrair,depair,DateTime.Parse(splited[3]),float.Parse(splited[4]),plane));
+        }
+    }
     
     public void Add(int update_index = -1)
     {
@@ -174,6 +211,7 @@ public class FlightHandler: IDataHandler
                 }
             }
             items.RemoveAt(index);
+            ticketHandler.SaveToFile();
         } 
         else
         {

@@ -9,6 +9,38 @@ public class AirportHandler: IDataHandler
     private  FlightHandler flightHandler => (FlightHandler)Program.DataHandlersRegistry["flights"];
     public List<Airport> items = new();
 
+    public string filename {get;set;}
+
+    public AirportHandler()
+    {
+        filename = "airports";
+    }
+
+    public void SaveToFile()
+    {
+        int lines_count = Count();
+        string[] lines = new string[lines_count];
+        int i = 0;
+        foreach(Airport airport in items)
+        {
+            string line = $"{airport.City};";
+            lines[i] = line;
+            i++;
+        }
+        FileManager.SaveToFile(filename,lines);
+    }
+    public void LoadFromFile()
+    {
+        string[] lines = FileManager.LoadFromFile(filename);
+        if (lines==null) return;
+        foreach(string line in lines)
+        {
+            if (line.Trim() == "") continue;
+            var splited = line.Split(";");
+            items.Add(new Airport((Enums.City)Enum.Parse(typeof(Enums.City),splited[0])));
+        }
+    }
+
     public void Add(int update_index = -1)
     {
         
@@ -89,6 +121,7 @@ public class AirportHandler: IDataHandler
                 }
             }
             items.RemoveAt(index);
+            flightHandler.SaveToFile();
         }
         
         else

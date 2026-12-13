@@ -11,6 +11,42 @@ public class TicketHandler: IDataHandler
 
     public List<Ticket> items = new();
 
+    public string filename {get;set;}
+
+    public TicketHandler()
+    {
+        filename = "tickets";
+    }
+
+    public void SaveToFile()
+    {
+        int lines_count = Count();
+        string[] lines = new string[lines_count];
+        int i = 0;
+        foreach(Ticket ticket in items)
+        {
+            var passengerInfo = passengerHandler.items.IndexOf(items[i].Passenger) == -1 ? "-" : $"{passengerHandler.items.IndexOf(items[i].Passenger)})";
+            var flightInfo = flightHandler.items.IndexOf(items[i].Flight) == -1 ? "-" : $"{flightHandler.items.IndexOf(items[i].Flight)}";
+            string line = $"{passengerInfo};{ticket.Class};{flightInfo}";
+            lines[i] = line;
+            i++;
+        }
+        FileManager.SaveToFile(filename,lines);
+    }
+    public void LoadFromFile()
+    {
+        string[] lines = FileManager.LoadFromFile(filename);
+        if (lines==null) return;
+        foreach(string line in lines)
+        {
+            if (line.Trim() == "") continue;
+            var splited = line.Split(";");
+            var passengerInfo = splited[0] == "-" ? null: passengerHandler.items[int.Parse(splited[0])];
+            var flightInfo = splited[2] == "-" ? null: flightHandler.items[int.Parse(splited[2])];
+            items.Add(new Ticket((Enums.TicketClass)Enum.Parse(typeof(Enums.TicketClass),splited[1]),passengerInfo,flightInfo));
+        }
+    }
+
     public void BookTicket(float price,Flight flight,int ticketClassNumber)
     {
         Dictionary<int,string> ticketClass = new()
@@ -50,7 +86,9 @@ public class TicketHandler: IDataHandler
             AnsiConsole.MarkupLine("[green]Бронь успешно создана.[/]");
             var passenger = new Passenger(FirstName,LastName,age,Country);
             passengerHandler.items.Add(passenger);
+            passengerHandler.SaveToFile();
             this.items.Add(new Ticket((Enums.TicketClass)Enum.GetValues(typeof(Enums.TicketClass)).GetValue(ticketClassNumber - 1),passenger,flight));
+            this.SaveToFile();
             return;
         }
         else
