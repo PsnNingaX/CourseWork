@@ -182,8 +182,20 @@ public class Program
         DataHandlersRegistry["tickets"].LoadFromFile();
         
         
+        
         while (true)
         {
+            
+        var hello_panel = new Panel(new Markup("[blue]Добро пожаловать в систему управления Авиабилетами!\n[/]"+
+        "[#14f73a]Текущее кол-во объектов в системе:[/]\n" +
+        $"[#0a89ff]Аэропорты: [/][#08fcc3]{((AirportHandler)DataHandlersRegistry["airports"]).items.Count()}[/]\n"+
+        $"[#0b7be3]Пассажиры: [/][#09edb8]{((PassengerHandler)DataHandlersRegistry["passengers"]).items.Count()}[/]\n"+
+        $"[#0a70cf]Самолёты: [/][#0dd1a3]{((PlaneHandler)DataHandlersRegistry["planes"]).items.Count()}[/]\n"+
+        $"[#075eb0]Перелёты: [/][#09b38b]{((FlightHandler)DataHandlersRegistry["flights"]).items.Count()}[/]\n"+
+        $"[#0d5394]Билеты: [/][#099171]{((TicketHandler)DataHandlersRegistry["tickets"]).items.Count()}[/]\n"
+        )).Header("[blue]Авиабилеты[/]",Justify.Center).HeavyBorder().BorderColor(Color.Lime);
+        AnsiConsole.Write(hello_panel);
+        AnsiConsole.WriteLine("\n");
         
         var options = new OptionList(new List<Option>()
         {
@@ -191,7 +203,7 @@ public class Program
            new Option {id="book",display_name = "[yellow]Бронирование билетов[/]"},
            new Option {id="exit",display_name = "[red]Выход[/]"},
         });
-        var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().Title("[blue]Добро пожаловать! Выберите опцию[/]:").AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
+        var choice = AnsiConsole.Prompt(new SelectionPrompt<string>().AddChoices(options.GetDisplayNames()).HighlightStyle(new Style(null,null,Decoration.Underline)));
         
         var choice_id = options.Convert(choice);
         switch (choice_id)
